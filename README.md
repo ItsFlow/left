@@ -27,11 +27,17 @@ records why it is `Left`, and what the rename deliberately left alone.
 Requirements:
 
 - macOS 13 or newer
-- Swift from Xcode or the Xcode command-line tools
 - `quota-axi` 0.1.6 or newer on `PATH`
 
-From this checkout, build, package, install, and launch the app with one
-command:
+### Download
+
+[Left.dmg](https://github.com/ItsFlow/left/releases/latest/download/Left.dmg) —
+Intel or Apple Silicon. First launch: right-click the app and choose Open.
+
+### From this checkout
+
+Also needs Swift from Xcode or the Xcode command-line tools. From this
+checkout, build, package, install, and launch the app with one command:
 
 ```sh
 ./scripts/install.sh

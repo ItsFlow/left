@@ -3,9 +3,8 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd -P)"
-APP_NAME="Left"
-BUNDLE_ID="local.firstmate.usagebar"
-LEGACY_APP_NAME="UsageBar"
+# shellcheck disable=SC1091
+source "$SCRIPT_DIR/identity.sh"
 DESTINATION="${HOME:?HOME is required}/Applications/${APP_NAME}.app"
 # Rollback copies must not live beside the install. LaunchServices scans
 # ~/Applications and registers every bundle it finds, so a backup kept there
@@ -120,14 +119,6 @@ if [[ "$DRY_RUN" == true ]]; then
 fi
 
 cd "$PROJECT_ROOT"
-swift build -c release --product "$APP_NAME"
-BIN_DIR="$(swift build -c release --show-bin-path)"
-APP_BINARY="$BIN_DIR/$APP_NAME"
-[[ -x "$APP_BINARY" ]] || {
-    echo "error: release binary was not produced" >&2
-    exit 1
-}
-
 mkdir -p "$PROJECT_ROOT/.build"
 STAGING_ROOT="$(mktemp -d "$PROJECT_ROOT/.build/install.XXXXXX")"
 [[ "$STAGING_ROOT" == "$PROJECT_ROOT"/.build/install.* ]] || {
@@ -140,39 +131,7 @@ cleanup() {
 trap cleanup EXIT
 
 STAGED_APP="$STAGING_ROOT/${APP_NAME}.app"
-CONTENTS="$STAGED_APP/Contents"
-mkdir -p "$CONTENTS/MacOS" "$CONTENTS/Resources"
-ditto "$APP_BINARY" "$CONTENTS/MacOS/$APP_NAME"
-chmod 755 "$CONTENTS/MacOS/$APP_NAME"
-
-# The mark is drawn by the app itself, so the icon can never drift from the
-# menu-bar template or from what the tests assert.
-ICONSET="$STAGING_ROOT/${APP_NAME}.iconset"
-"$APP_BINARY" --render-iconset "$ICONSET"
-iconutil --convert icns --output "$CONTENTS/Resources/AppIcon.icns" "$ICONSET"
-[[ -s "$CONTENTS/Resources/AppIcon.icns" ]] || {
-    echo "error: app icon was not produced" >&2
-    exit 1
-}
-
-INFO_PLIST="$CONTENTS/Info.plist"
-plutil -create xml1 "$INFO_PLIST"
-plutil -insert CFBundleDevelopmentRegion -string en "$INFO_PLIST"
-plutil -insert CFBundleExecutable -string "$APP_NAME" "$INFO_PLIST"
-plutil -insert CFBundleIconFile -string AppIcon "$INFO_PLIST"
-# Deliberately unchanged by the rename: macOS keys login-item registration,
-# TCC decisions, and keychain ACLs to this string.
-plutil -insert CFBundleIdentifier -string "$BUNDLE_ID" "$INFO_PLIST"
-plutil -insert CFBundleInfoDictionaryVersion -string 6.0 "$INFO_PLIST"
-plutil -insert CFBundleName -string "$APP_NAME" "$INFO_PLIST"
-plutil -insert CFBundleDisplayName -string "$APP_NAME" "$INFO_PLIST"
-plutil -insert CFBundlePackageType -string APPL "$INFO_PLIST"
-plutil -insert CFBundleShortVersionString -string 0.2.0 "$INFO_PLIST"
-plutil -insert CFBundleVersion -string 2 "$INFO_PLIST"
-plutil -insert LSMinimumSystemVersion -string 13.0 "$INFO_PLIST"
-plutil -insert LSUIElement -bool true "$INFO_PLIST"
-codesign --force --sign - "$STAGED_APP"
-codesign --verify --strict "$STAGED_APP"
+"$SCRIPT_DIR/package-app.sh" --destination "$STAGED_APP"
 
 # Stop whatever is running from either bundle before replacing it, so the
 # install never leaves two status items polling the same allowance.

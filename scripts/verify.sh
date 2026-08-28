@@ -3,10 +3,14 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd -P)"
+# shellcheck disable=SC1091
+source "$SCRIPT_DIR/identity.sh"
 cd "$PROJECT_ROOT"
 
-bash -n scripts/install.sh scripts/verify.sh
-shellcheck scripts/install.sh scripts/verify.sh
+bash -n scripts/identity.sh scripts/install.sh scripts/package-app.sh \
+    scripts/package-dmg.sh scripts/verify.sh
+shellcheck scripts/identity.sh scripts/install.sh scripts/package-app.sh \
+    scripts/package-dmg.sh scripts/verify.sh
 swift format lint --recursive Sources Tests Package.swift
 
 # The provider marks are the vendors' own artwork, and the Swift that carries
@@ -23,14 +27,20 @@ VERIFY_ROOT="$(mktemp -d "$PROJECT_ROOT/.build/verify.XXXXXX")"
     echo "error: unsafe verification path" >&2
     exit 1
 }
-BUNDLE_ID="local.firstmate.usagebar"
 LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister"
+DMG_MOUNT=""
 
 # Every bundle this script stages shares the installed app's identifier. Packaging
 # one is enough for LaunchServices to register it, and deleting the directory does
 # not withdraw the registration — that is how dozens of dead verify bundles came to
 # claim the identifier and shadow the real install. Withdraw before deleting.
 cleanup() {
+    if [[ -n "$DMG_MOUNT" && -d "$DMG_MOUNT" ]]; then
+        if [[ -x "$LSREGISTER" && -d "$DMG_MOUNT/${APP_NAME}.app" ]]; then
+            "$LSREGISTER" -u "$DMG_MOUNT/${APP_NAME}.app" >/dev/null 2>&1 || true
+        fi
+        hdiutil detach "$DMG_MOUNT" -force >/dev/null 2>&1 || true
+    fi
     if [[ -x "$LSREGISTER" ]]; then
         for bundle in "$VERIFY_ROOT"/*.app "$VERIFY_ROOT"/rollbacks/*.app; do
             [[ -d "$bundle" ]] || continue
@@ -84,11 +94,31 @@ plutil -extract LSUIElement raw "$APP/Contents/Info.plist" | grep -qx true
 plutil -extract CFBundleName raw "$APP/Contents/Info.plist" | grep -qx Left
 plutil -extract CFBundleDisplayName raw "$APP/Contents/Info.plist" \
     | grep -qx Left
+plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist" \
+    | grep -qx "$VERSION"
 # The rename must not change the identifier: login-item registration, TCC
 # decisions, and keychain ACLs are all keyed to it.
 plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist" \
-    | grep -qx local.firstmate.usagebar
+    | grep -qx "$BUNDLE_ID"
 codesign --verify --strict "$APP"
+
+# The downloadable image is the same signed bundle plus an Applications
+# symlink. Reuse the already-built app so verify does not compile twice.
+DMG="$VERIFY_ROOT/${APP_NAME}.dmg"
+./scripts/package-dmg.sh --app "$APP" --output "$DMG"
+test -s "$DMG"
+DMG_MOUNT="$VERIFY_ROOT/dmg-mount"
+mkdir -p "$DMG_MOUNT"
+hdiutil attach "$DMG" -readonly -nobrowse -mountpoint "$DMG_MOUNT" >/dev/null
+test -x "$DMG_MOUNT/${APP_NAME}.app/Contents/MacOS/${APP_NAME}"
+test -L "$DMG_MOUNT/Applications"
+[[ "$(readlink "$DMG_MOUNT/Applications")" == /Applications ]]
+codesign --verify --strict "$DMG_MOUNT/${APP_NAME}.app"
+if [[ -x "$LSREGISTER" ]]; then
+    "$LSREGISTER" -u "$DMG_MOUNT/${APP_NAME}.app" >/dev/null 2>&1 || true
+fi
+hdiutil detach "$DMG_MOUNT" >/dev/null
+DMG_MOUNT=""
 
 # The bundle has an icon, and the icon carries every size macOS asks for.
 plutil -extract CFBundleIconFile raw "$APP/Contents/Info.plist" \
