@@ -104,11 +104,11 @@ compares both byte for byte, so re-render them whenever the surface changes.
 ```
 
 Verification runs the parser, state, layout, contrast, and mark tests, builds
-release mode, packages and signs a temporary app, exercises the `UsageBar` →
-`Left` migration and its rollback copy, checks the bundle identifier and icon,
-asserts no login-item machinery, re-renders the overlay at 340 × 430 and the
-menu-bar readout and compares both to the committed evidence, scans for common
-secret patterns, and checks the Git diff.
+release mode, packages and signs a temporary app and disk image, exercises the
+`UsageBar` → `Left` migration and its rollback copy, checks the bundle
+identifier and icon, asserts no login-item machinery, re-renders the overlay at
+340 × 430 and the menu-bar readout and compares both to the committed
+evidence, scans for common secret patterns, and checks the Git diff.
 
 ## Smoke test after installing
 

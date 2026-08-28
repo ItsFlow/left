@@ -7,9 +7,9 @@ until 2026-07-28. `docs/naming.md` records the rename and what it deliberately
 left alone.
 
 - Run `./scripts/verify.sh` for the full local gate: tests, release build,
-  temporary app packaging/signing, the `UsageBar` → `Left` migration, bundle
-  and icon checks, fixture rendering against committed evidence, secret scan,
-  and diff checks.
+  temporary app and disk-image packaging/signing, the `UsageBar` → `Left`
+  migration, bundle and icon checks, fixture rendering against committed
+  evidence, secret scan, and diff checks.
 - Run `./scripts/install.sh` to install and launch the menu-only app in
   `~/Applications`; use `--destination` and `--no-launch` for a scoped install.
 - Run `./scripts/package-dmg.sh` to write an ad-hoc-signed (or Developer ID)
