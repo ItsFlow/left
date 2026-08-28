@@ -128,16 +128,26 @@ mkdir -p "$PROJECT_ROOT/.build"
 build_slice() {
     local arch="$1"
     local bin_dir
-    swift build -c release --product "$APP_NAME" --arch "$arch" >&2
-    bin_dir="$(swift build -c release --product "$APP_NAME" --arch "$arch" --show-bin-path)"
+    swift build -c release --product "$APP_NAME" --arch "$arch" >&2 || return
+    bin_dir="$(swift build -c release --product "$APP_NAME" --arch "$arch" --show-bin-path)" || return
+    [[ -x "$bin_dir/$APP_NAME" ]] || {
+        echo "error: ${arch} build did not produce an executable" >&2
+        return 1
+    }
     printf '%s\n' "$bin_dir/$APP_NAME"
 }
 
 APP_BINARY=""
 if [[ "$UNIVERSAL" == true ]]; then
     echo "Building universal (arm64 + x86_64) ${APP_NAME}" >&2
-    ARM_BINARY="$(build_slice arm64)"
-    X86_BINARY="$(build_slice x86_64)"
+    ARM_BINARY="$(build_slice arm64)" || {
+        echo "error: arm64 build failed" >&2
+        exit 1
+    }
+    X86_BINARY="$(build_slice x86_64)" || {
+        echo "error: x86_64 build failed" >&2
+        exit 1
+    }
     [[ -x "$ARM_BINARY" && -x "$X86_BINARY" ]] || {
         echo "error: universal build did not produce both architecture slices" >&2
         exit 1
