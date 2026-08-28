@@ -1,0 +1,114 @@
+{
+  "generatedAt": "2026-07-26T14:10:00Z",
+  "schemaVersion": 2,
+  "providers": [
+    {
+      "provider": "claude",
+      "label": "Claude",
+      "source": "cache",
+      "plan": "pro",
+      "windows": [
+        {
+          "id": "five_hour",
+          "label": "session",
+          "kind": "session",
+          "percentUsed": 30,
+          "percentRemaining": 70,
+          "resetsAt": "2026-07-26T18:30:00Z"
+        },
+        {
+          "id": "seven_day",
+          "label": "week",
+          "kind": "weekly",
+          "percentUsed": 60,
+          "percentRemaining": 40,
+          "resetsAt": "2026-07-30T09:00:00Z"
+        },
+        {
+          "id": "model:opus",
+          "label": "Opus week",
+          "kind": "model",
+          "percentUsed": 20,
+          "percentRemaining": 80,
+          "resetsAt": "2026-07-31T09:00:00Z"
+        }
+      ],
+      "state": {
+        "status": "stale",
+        "stale": true,
+        "sourcesTried": ["oauth", "cache"],
+        "refreshedAt": "2026-07-26T13:58:00Z",
+        "reason": "keychain_access_required",
+        "remedyCommand": "quota-axi --allow-keychain-prompt"
+      }
+    },
+    {
+      "provider": "codex",
+      "label": "Codex",
+      "source": "cli-rpc",
+      "plan": "plus",
+      "windows": [
+        {
+          "id": "five_hour",
+          "label": "session",
+          "kind": "session",
+          "percentUsed": 50,
+          "percentRemaining": 50,
+          "resetsAt": "2026-07-26T19:15:00Z"
+        },
+        {
+          "id": "weekly",
+          "label": "week",
+          "kind": "weekly",
+          "percentUsed": 40,
+          "percentRemaining": 60,
+          "resetsAt": "2026-07-29T09:00:00Z"
+        },
+        {
+          "id": "model:gpt-5.2-codex:7d",
+          "label": "GPT-5.2-Codex week",
+          "kind": "model",
+          "percentUsed": 10,
+          "percentRemaining": 90,
+          "resetsAt": "2026-08-01T09:00:00Z"
+        }
+      ],
+      "state": {
+        "status": "fresh",
+        "stale": false,
+        "sourcesTried": ["cli-rpc"],
+        "refreshedAt": "2026-07-26T14:10:00Z"
+      }
+    },
+    {
+      "provider": "grok",
+      "label": "Grok",
+      "source": "web",
+      "plan": "pro",
+      "windows": [
+        {
+          "id": "credits",
+          "label": "credits",
+          "kind": "credits",
+          "percentUsed": 20,
+          "percentRemaining": 80,
+          "resetsAt": "2026-08-02T14:10:00Z"
+        },
+        {
+          "id": "product:grok_build",
+          "label": "Grok Build",
+          "kind": "credits",
+          "percentUsed": 10,
+          "percentRemaining": 90,
+          "resetsAt": "2026-08-02T14:10:00Z"
+        }
+      ],
+      "state": {
+        "status": "fresh",
+        "stale": false,
+        "sourcesTried": ["web"],
+        "refreshedAt": "2026-07-26T14:10:00Z"
+      }
+    }
+  ]
+}

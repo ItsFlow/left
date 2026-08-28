@@ -1,0 +1,51 @@
+{
+  "note": "Third-party trademarks, retrieved from their owners' own sites and used nominatively to identify the provider whose allowance is displayed. See docs/provider-marks.md.",
+  "retrievedAt": "2026-08-19T22:39:59Z",
+  "assets": {
+    "claude": {
+      "file": "claude-ai-favicon.svg",
+      "markName": "Claude",
+      "vendor": "Anthropic PBC",
+      "sourceURL": "https://claude.ai/favicon.svg",
+      "corroboratingURL": "https://assets-proxy.anthropic.com/claude-ai/v2/assets/v1/cd02a42d9-Vq_H3mgS.svg",
+      "retrievedAt": "2026-07-28T12:06:07Z",
+      "sha256": "b150888bc7257af83e3b85d3c2be4294f88986026f8168f6c12fc1fde6697350",
+      "byteCount": 2558,
+      "viewBox": "0 0 248 248",
+      "subpathCount": 1,
+      "pathDataSHA256": "ec2b47eb6d93adab36c75f061c6cf7970fa634dad5672491ce907046dc161db7",
+      "officialFill": "#D97757",
+      "officialFillDark": "#D97757"
+    },
+    "gpt": {
+      "file": "chatgpt-com-favicon.svg",
+      "markName": "ChatGPT",
+      "vendor": "OpenAI OpCo, LLC",
+      "sourceURL": "https://chatgpt.com/cdn/assets/favicon-l4nq08hd.svg",
+      "corroboratingURL": "https://chatgpt.com/",
+      "retrievedAt": "2026-07-28T12:06:07Z",
+      "sha256": "8f2de046d22cfecfe3917cf87ff1ce49a48d79956f6b18be3b37db29148a0aeb",
+      "byteCount": 4258,
+      "viewBox": "0 0 180 180",
+      "subpathCount": 8,
+      "pathDataSHA256": "3c060ce3afd5d421a41518da0b14408d146124bff0431c9c61d8b355f1964950",
+      "officialFill": "#000000",
+      "officialFillDark": "#FFFFFF"
+    },
+    "grok": {
+      "file": "grok-com-favicon.svg",
+      "markName": "Grok",
+      "vendor": "X.AI LLC",
+      "sourceURL": "https://grok.com/images/favicon.svg",
+      "corroboratingURL": "https://grok.com/",
+      "retrievedAt": "2026-08-19T22:39:59Z",
+      "sha256": "c3db0dfaf760b702b8490c6cbefe07fd8bfe00db43cae6a0acccf768f44d6179",
+      "byteCount": 9758,
+      "viewBox": "0 0 512 512",
+      "subpathCount": 2,
+      "pathDataSHA256": "6f651fb2c845940054b64eebe23cf6442a59da00cb3e9edcc8951a103968fe0c",
+      "officialFill": "#FCFCFC",
+      "officialFillDark": "#FCFCFC"
+    }
+  }
+}
