@@ -57,6 +57,19 @@ done
 }
 
 LIVE_INSTALL="${HOME:?HOME is required}/Applications/${APP_NAME}.app"
+DESTINATION_PARENT="$(dirname -- "$DESTINATION")"
+[[ -d "$DESTINATION_PARENT" ]] || {
+    echo "error: destination parent must be an existing directory" >&2
+    exit 2
+}
+DESTINATION_PARENT="$(cd -- "$DESTINATION_PARENT" && pwd -P)"
+DESTINATION="$DESTINATION_PARENT/$(basename -- "$DESTINATION")"
+if [[ -d "$(dirname -- "$LIVE_INSTALL")" ]]; then
+    LIVE_INSTALL_PARENT="$(cd -- "$(dirname -- "$LIVE_INSTALL")" && pwd -P)"
+else
+    LIVE_INSTALL_PARENT="$(cd -- "$HOME" && pwd -P)/Applications"
+fi
+LIVE_INSTALL="$LIVE_INSTALL_PARENT/$(basename -- "$LIVE_INSTALL")"
 [[ "$DESTINATION" != "$LIVE_INSTALL" ]] || {
     echo "error: refusing to write ${LIVE_INSTALL}; use ./scripts/install.sh" >&2
     exit 2
@@ -123,16 +136,15 @@ build_slice() {
 APP_BINARY=""
 if [[ "$UNIVERSAL" == true ]]; then
     echo "Building universal (arm64 + x86_64) ${APP_NAME}" >&2
-    if ARM_BINARY="$(build_slice arm64)" \
-        && X86_BINARY="$(build_slice x86_64)" \
-        && [[ -x "$ARM_BINARY" && -x "$X86_BINARY" ]]; then
-        lipo -create "$ARM_BINARY" "$X86_BINARY" \
-            -output "$PROJECT_ROOT/.build/${APP_NAME}.universal"
-        APP_BINARY="$PROJECT_ROOT/.build/${APP_NAME}.universal"
-    else
-        echo "warning: universal build failed; falling back to this Mac's architecture" >&2
-        UNIVERSAL=false
-    fi
+    ARM_BINARY="$(build_slice arm64)"
+    X86_BINARY="$(build_slice x86_64)"
+    [[ -x "$ARM_BINARY" && -x "$X86_BINARY" ]] || {
+        echo "error: universal build did not produce both architecture slices" >&2
+        exit 1
+    }
+    lipo -create "$ARM_BINARY" "$X86_BINARY" \
+        -output "$PROJECT_ROOT/.build/${APP_NAME}.universal"
+    APP_BINARY="$PROJECT_ROOT/.build/${APP_NAME}.universal"
 fi
 if [[ "$UNIVERSAL" != true ]]; then
     swift build -c release --product "$APP_NAME"
