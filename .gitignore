@@ -2,6 +2,7 @@
 .swiftpm/
 .DS_Store
 *.app
+*.dmg
 *.dSYM
 DerivedData/
 *.xcarchive

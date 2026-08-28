@@ -7,11 +7,20 @@ until 2026-07-28. `docs/naming.md` records the rename and what it deliberately
 left alone.
 
 - Run `./scripts/verify.sh` for the full local gate: tests, release build,
-  temporary app packaging/signing, the `UsageBar` → `Left` migration, bundle
-  and icon checks, fixture rendering against committed evidence, secret scan,
-  and diff checks.
+  temporary app and disk-image packaging/signing, the `UsageBar` → `Left`
+  migration, bundle and icon checks, fixture rendering against committed
+  evidence, secret scan, and diff checks.
 - Run `./scripts/install.sh` to install and launch the menu-only app in
   `~/Applications`; use `--destination` and `--no-launch` for a scoped install.
+- Run `./scripts/package-dmg.sh` to write an ad-hoc-signed (or Developer ID)
+  `Left.dmg` under `.build/` for GitHub Releases. It prefers a universal
+  arm64+x86_64 binary and must not install to `~/Applications`. Dual
+  `swift build --arch arm64 --arch x86_64` needs Xcode's xcbuild; the
+  packager builds each slice and `lipo`s them so Command Line Tools can
+  still ship a fat binary. Probe `security find-identity -v -p codesigning`
+  before inventing notarization; this project ships ad-hoc unless a
+  Developer ID and stored `NOTARY_KEYCHAIN_PROFILE` are already on the
+  machine.
 - Keep provider access behind `QuotaProviderAdapter` in
   `Sources/LeftCore/QuotaAXIAdapter.swift`. Production invocation arguments
   are fixed to `--provider claude,codex,grok --json` and must never include

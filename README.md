@@ -27,11 +27,17 @@ records why it is `Left`, and what the rename deliberately left alone.
 Requirements:
 
 - macOS 13 or newer
-- Swift from Xcode or the Xcode command-line tools
 - `quota-axi` 0.1.6 or newer on `PATH`
 
-From this checkout, build, package, install, and launch the app with one
-command:
+### Download
+
+[Left.dmg](https://github.com/ItsFlow/left/releases/latest/download/Left.dmg) —
+Intel or Apple Silicon. First launch: right-click the app and choose Open.
+
+### From this checkout
+
+Also needs Swift from Xcode or the Xcode command-line tools. From this
+checkout, build, package, install, and launch the app with one command:
 
 ```sh
 ./scripts/install.sh
@@ -98,11 +104,11 @@ compares both byte for byte, so re-render them whenever the surface changes.
 ```
 
 Verification runs the parser, state, layout, contrast, and mark tests, builds
-release mode, packages and signs a temporary app, exercises the `UsageBar` →
-`Left` migration and its rollback copy, checks the bundle identifier and icon,
-asserts no login-item machinery, re-renders the overlay at 340 × 430 and the
-menu-bar readout and compares both to the committed evidence, scans for common
-secret patterns, and checks the Git diff.
+release mode, packages and signs a temporary app and disk image, exercises the
+`UsageBar` → `Left` migration and its rollback copy, checks the bundle
+identifier and icon, asserts no login-item machinery, re-renders the overlay at
+340 × 430 and the menu-bar readout and compares both to the committed
+evidence, scans for common secret patterns, and checks the Git diff.
 
 ## Smoke test after installing
 
