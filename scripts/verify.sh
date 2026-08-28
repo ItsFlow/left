@@ -105,7 +105,7 @@ codesign --verify --strict "$APP"
 # The downloadable image is the same signed bundle plus an Applications
 # symlink. Reuse the already-built app so verify does not compile twice.
 DMG="$VERIFY_ROOT/${APP_NAME}.dmg"
-./scripts/package-dmg.sh --app "$APP" --output "$DMG"
+./scripts/package-dmg.sh --app "$APP" --output "$DMG" --native
 test -s "$DMG"
 DMG_MOUNT="$VERIFY_ROOT/dmg-mount"
 mkdir -p "$DMG_MOUNT"

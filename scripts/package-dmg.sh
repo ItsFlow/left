@@ -121,6 +121,13 @@ fi
     echo "error: staged app is missing its executable" >&2
     exit 1
 }
+if [[ "$UNIVERSAL" == true ]]; then
+    ARCHS="$(lipo -archs "$STAGED_APP/Contents/MacOS/$APP_NAME" 2>/dev/null || true)"
+    [[ " $ARCHS " == *" arm64 "* && " $ARCHS " == *" x86_64 "* ]] || {
+        echo "error: staged app must contain arm64 + x86_64; pass --native for native-only output" >&2
+        exit 1
+    }
+fi
 codesign --verify --strict "$STAGED_APP"
 
 ln -s /Applications "$PAYLOAD/Applications"
